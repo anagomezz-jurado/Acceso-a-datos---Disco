@@ -36,88 +36,86 @@ public class ConectorBD {
     }
 
     private void Cerrarsesion() {
-        if (em != null && em.isOpen()) em.close();
-        if (emf != null && emf.isOpen()) emf.close();
+        em.close();
     }
 
     // ============================
     // Insertar
     // ============================
     public boolean InsertarCantante(Cantante c1) {
-        boolean ok = false;
+        boolean resul = false;
         Sesion();
         try {
             em.getTransaction().begin();
             em.persist(c1);
             em.getTransaction().commit();
-            ok = true;
+            resul = true;
         } catch (Exception e) {
             em.getTransaction().rollback();
             JOptionPane.showMessageDialog(null, "CLAVE DUPLICADA", "ERROR", 0);
         } finally {
             Cerrarsesion();
         }
-        return ok;
+        return resul;
     }
 
     public boolean InsertarAlbum(Album a1) {
-        boolean ok = false;
+        boolean resul = false;
         Sesion();
         try {
             em.getTransaction().begin();
             em.persist(a1);
             em.getTransaction().commit();
-            ok = true;
+            resul = true;
         } catch (Exception e) {
             em.getTransaction().rollback();
             JOptionPane.showMessageDialog(null, "CLAVE DUPLICADA", "ERROR", 0);
         } finally {
             Cerrarsesion();
         }
-        return ok;
+        return resul;
     }
 
     // ============================
     // Actualizar
     // ============================
     public boolean Actualizar(Album a1) {
-        boolean ok = false;
+        boolean resul = false;
         Sesion();
         try {
             em.getTransaction().begin();
             em.merge(a1);
             em.getTransaction().commit();
-            ok = true;
+            resul = true;
         } catch (Exception e) {
             em.getTransaction().rollback();
             JOptionPane.showMessageDialog(null, "ERROR al actualizar el álbum.", "ERROR", 0);
         } finally {
             Cerrarsesion();
         }
-        return ok;
+        return resul;
     }
 
     // ============================
     // Eliminar
     // ============================
     public boolean Eliminar(Integer numero) {
-        boolean ok = false;
+        boolean resul = false;
         Sesion();
+        Album a = em.find(Album.class, numero);
         try {
-            Album a = em.find(Album.class, numero);
-            if (a != null) {
-                em.getTransaction().begin();
-                em.remove(a);
-                em.getTransaction().commit();
-                ok = true;
-            }
+            em.getTransaction().begin();
+            em.remove(a);
+            em.getTransaction().commit();
+            resul = true;
+
         } catch (Exception e) {
             em.getTransaction().rollback();
             JOptionPane.showMessageDialog(null, "ERROR. No se ha eliminado.");
         } finally {
             Cerrarsesion();
         }
-        return ok;
+        return resul;
     }
 
     // ============================
@@ -136,17 +134,17 @@ public class ConectorBD {
     // Consultas generales
     // ============================
     public List lanzarConsulta(String consulta) {
-        List result = new ArrayList<>();
+        List resul = null;
         Sesion();
         try {
             Query query = em.createQuery(consulta);
-            result = query.getResultList();
+            resul = query.getResultList();
         } catch (Exception e) {
             JOptionPane.showMessageDialog(null, "Error en la consulta", "ERROR", 0);
         } finally {
             Cerrarsesion();
         }
-        return result;
+        return resul;
     }
 
     public List lanzarConsultaQuery(String cpredefinida, String parametro, String valor) {
@@ -179,14 +177,69 @@ public class ConectorBD {
         return a;
     }
 
+    public List<Album> lanzarConsultaNativa(String consulta, int precio) {
+
+        List<Album> a1 = null;
+
+        //Inicio la sesion con HibernateUtil. No va en try-catch porque HibernateUtil ya lanza excepcion si hay fallo.
+        Sesion();
+
+        //Capturamos toda excepcion que pueda ocurrir al lanzar una consulta
+        try {
+
+            Query query = em.createNativeQuery(consulta, Album.class); // Empleado es una entidad
+            query.setParameter(1, precio);
+            a1 = query.getResultList();
+
+        } catch (Exception e) {
+            String errQuery = "Ha ocurrido un error inesperado lanzando la consulta";
+            System.err.println(errQuery);
+            JOptionPane.showMessageDialog(null, errQuery, "ERROR", 0);
+        } finally {
+            //Cerramos la sesion
+            Cerrarsesion();
+        }
+        return a1;
+    }
+
+    public List<Album> lanzarConsultaJPQL(String consulta, String nombre) {
+
+        List<Album> a1 = null;
+
+        //Inicio la sesion con HibernateUtil. No va en try-catch porque HibernateUtil ya lanza excepcion si hay fallo.
+        Sesion();
+
+        //Capturamos toda excepcion que pueda ocurrir al lanzar una consulta
+        try {
+
+            Query query = em.createQuery(consulta); // Empleado es una entidad
+            query.setParameter("nombre", nombre);
+            a1 = query.getResultList();
+
+        } catch (Exception e) {
+            String errQuery = "Ha ocurrido un error inesperado lanzando la consulta";
+            System.err.println(errQuery);
+            JOptionPane.showMessageDialog(null, errQuery, "ERROR", 0);
+        } finally {
+            //Cerramos la sesion
+            Cerrarsesion();
+        }
+        return a1;
+    }
+
     public long Consulta(String consulta) {
         long resul = 12345678910L;
+
+        //Inicio la sesion con HibernateUtil. No va en try-catch porque HibernateUtil ya lanza excepcion si hay fallo.
         Sesion();
+
+        //Capturamos toda excepcion que pueda ocurrir al lanzar una consulta
         try {
             resul = (Long) em.createQuery(consulta).getSingleResult();
         } catch (Exception e) {
             System.err.println(e);
         } finally {
+            //Cerramos la sesion
             Cerrarsesion();
         }
         return resul;
@@ -205,6 +258,3 @@ public class ConectorBD {
         return media;
     }
 }
-
-
-

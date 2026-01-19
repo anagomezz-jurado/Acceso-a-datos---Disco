@@ -5,6 +5,7 @@
 package Vista;
 
 import Controlador.ConectorBD;
+import java.util.List;
 import javax.swing.JOptionPane;
 
 /**
@@ -38,6 +39,8 @@ public class ConsultaHPQL extends javax.swing.JDialog {
         jButton2 = new javax.swing.JButton();
         jButton3 = new javax.swing.JButton();
         btnSalir = new javax.swing.JButton();
+        btnGroupByMedia = new javax.swing.JButton();
+        btnGroupByContar = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
 
@@ -75,6 +78,20 @@ public class ConsultaHPQL extends javax.swing.JDialog {
             }
         });
 
+        btnGroupByMedia.setText("Group by Media");
+        btnGroupByMedia.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnGroupByMediaActionPerformed(evt);
+            }
+        });
+
+        btnGroupByContar.setText("Group by Contar");
+        btnGroupByContar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnGroupByContarActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -89,7 +106,9 @@ public class ConsultaHPQL extends javax.swing.JDialog {
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jButton3)
                             .addComponent(jButton1)
-                            .addComponent(jButton2))))
+                            .addComponent(jButton2)
+                            .addComponent(btnGroupByMedia)
+                            .addComponent(btnGroupByContar))))
                 .addContainerGap(100, Short.MAX_VALUE))
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                 .addGap(0, 0, Short.MAX_VALUE)
@@ -101,14 +120,21 @@ public class ConsultaHPQL extends javax.swing.JDialog {
             .addGroup(layout.createSequentialGroup()
                 .addGap(24, 24, 24)
                 .addComponent(jLabel1)
-                .addGap(45, 45, 45)
+                .addGap(26, 26, 26)
                 .addComponent(jButton1)
-                .addGap(50, 50, 50)
+                .addGap(28, 28, 28)
                 .addComponent(jButton3)
-                .addGap(44, 44, 44)
-                .addComponent(jButton2)
                 .addGap(18, 18, 18)
-                .addComponent(btnSalir)
+                .addComponent(jButton2)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(85, 85, 85)
+                        .addComponent(btnSalir))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(18, 18, 18)
+                        .addComponent(btnGroupByContar)
+                        .addGap(27, 27, 27)
+                        .addComponent(btnGroupByMedia)))
                 .addContainerGap(63, Short.MAX_VALUE))
         );
 
@@ -137,6 +163,36 @@ public class ConsultaHPQL extends javax.swing.JDialog {
 
 
     }//GEN-LAST:event_jButton2ActionPerformed
+
+    private void btnGroupByMediaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGroupByMediaActionPerformed
+        String query = "SELECT c.nacionalidad, AVG(c.edad) AS media  FROM Cantante c GROUP BY c.nacionalidad";
+
+        List<Object[]> lista = hi.lanzarConsulta(query);
+
+        for (Object[] result : lista) {
+            String nacionalidad = (String) result[0]; // Primer elemento: nacionalidad
+            Double mediaEdad = (Double) result[1];    // Segundo elemento: promedio de edad
+
+            // Imprimir los resultados
+            System.out.println("Nacionalidad: " + nacionalidad + ", Media Edad: " + mediaEdad);
+        }
+
+
+    }//GEN-LAST:event_btnGroupByMediaActionPerformed
+
+    private void btnGroupByContarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGroupByContarActionPerformed
+        String query1 = "SELECT c.nacionalidad, COUNT(c.edad) AS contar  FROM Cantante c GROUP BY c.nacionalidad";
+
+        List<Object[]> lista = hi.lanzarConsulta(query1);
+
+        for (Object[] result : lista) {
+            String nacionalidad = (String) result[0]; // Primer elemento: nacionalidad
+            Long contar = (Long) result[1];    // Segundo elemento: promedio de edad
+
+            // Imprimir los resultados
+            System.out.println("Nacionalidad: " + nacionalidad + ", número: " + contar);
+        }
+    }//GEN-LAST:event_btnGroupByContarActionPerformed
 
     /**
      * @param args the command line arguments
@@ -182,6 +238,8 @@ public class ConsultaHPQL extends javax.swing.JDialog {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnGroupByContar;
+    private javax.swing.JButton btnGroupByMedia;
     private javax.swing.JButton btnSalir;
     private javax.swing.JButton jButton1;
     private javax.swing.JButton jButton2;
