@@ -109,7 +109,7 @@ public class ConsultaHPQL extends javax.swing.JDialog {
                             .addComponent(jButton2)
                             .addComponent(btnGroupByMedia)
                             .addComponent(btnGroupByContar))))
-                .addContainerGap(100, Short.MAX_VALUE))
+                .addContainerGap(113, Short.MAX_VALUE))
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                 .addGap(0, 0, Short.MAX_VALUE)
                 .addComponent(btnSalir)
@@ -135,7 +135,7 @@ public class ConsultaHPQL extends javax.swing.JDialog {
                         .addComponent(btnGroupByContar)
                         .addGap(27, 27, 27)
                         .addComponent(btnGroupByMedia)))
-                .addContainerGap(63, Short.MAX_VALUE))
+                .addContainerGap(85, Short.MAX_VALUE))
         );
 
         pack();

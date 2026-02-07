@@ -130,15 +130,20 @@ public class ConectorBD {
         }
     }
 
+     // ============================
+    // CONSULTA JPQL SIMPLE
     // ============================
-    // Consultas generales
-    // ============================
+    // Tipo: JPQL
+    // Uso: listar datos o consultas simples SIN parámetros
+    // Devuelve: una lista de entidades
+    // Ejemplo:
+    // "SELECT c FROM Cantante c"
     public List lanzarConsulta(String consulta) {
         List resul = null;
         Sesion();
         try {
-            Query query = em.createQuery(consulta);
-            resul = query.getResultList();
+            Query query = em.createQuery(consulta); // JPQL
+            resul = query.getResultList();           // varias filas
         } catch (Exception e) {
             JOptionPane.showMessageDialog(null, "Error en la consulta", "ERROR", 0);
         } finally {
@@ -147,12 +152,20 @@ public class ConectorBD {
         return resul;
     }
 
+    // ============================
+    // NAMED QUERY (JPQL PREDEFINIDA)
+    // ============================
+    // Tipo: NamedQuery
+    // Uso: consultas reutilizables definidas en la entidad
+    // Más ordenadas y buenas prácticas
+    // Ejemplo:
+    // Cantante.findByNombre
     public List lanzarConsultaQuery(String cpredefinida, String parametro, String valor) {
         List resul = null;
         Sesion();
         try {
-            Query query = em.createNamedQuery(cpredefinida);
-            query.setParameter(parametro, valor);
+            Query query = em.createNamedQuery(cpredefinida); // NamedQuery
+            query.setParameter(parametro, valor);           // parámetro dinámico
             resul = query.getResultList();
         } catch (Exception e) {
             JOptionPane.showMessageDialog(null, "Error en la consulta", "ERROR", 0);
@@ -162,6 +175,58 @@ public class ConectorBD {
         return resul;
     }
 
+    // ============================
+    // CONSULTA JPQL CON PARÁMETROS
+    // ============================
+    // Tipo: JPQL dinámica
+    // Uso: búsquedas con filtros introducidos por el usuario
+    // Evita SQL Injection
+    // Ejemplo:
+    // "SELECT a FROM Album a WHERE a.nombre = :nombre"
+    public List<Album> lanzarConsultaJPQL(String consulta, String nombre) {
+        List<Album> a1 = null;
+        Sesion();
+        try {
+            Query query = em.createQuery(consulta); // JPQL
+            query.setParameter("nombre", nombre);   // parámetro nombrado
+            a1 = query.getResultList();
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(null, "Error en la consulta", "ERROR", 0);
+        } finally {
+            Cerrarsesion();
+        }
+        return a1;
+    }
+
+    // ============================
+    // CONSULTA NATIVA (SQL PURO)
+    // ============================
+    // Tipo: SQL nativo
+    // Uso: cuando JPQL no es suficiente
+    // Se usan tablas y columnas reales
+    // Ejemplo:
+    // "SELECT * FROM album WHERE precio > ?"
+    public List<Album> lanzarConsultaNativa(String consulta, int precio) {
+        List<Album> a1 = null;
+        Sesion();
+        try {
+            Query query = em.createNativeQuery(consulta, Album.class); // SQL
+            query.setParameter(1, precio);                             // parámetro posicional
+            a1 = query.getResultList();
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(null, "Error en la consulta", "ERROR", 0);
+        } finally {
+            Cerrarsesion();
+        }
+        return a1;
+    }
+
+    // ============================
+    // CONSULTA NATIVA CON JOIN
+    // ============================
+    // Tipo: SQL nativo con JOIN
+    // Uso: consultas complejas entre varias tablas
+    // Ideal para informes
     public List<Album> lanzarConsultaNativaJoin(String consulta, String nombre) {
         List<Album> a = null;
         Sesion();
@@ -177,74 +242,35 @@ public class ConectorBD {
         return a;
     }
 
-    public List<Album> lanzarConsultaNativa(String consulta, int precio) {
-
-        List<Album> a1 = null;
-
-        //Inicio la sesion con HibernateUtil. No va en try-catch porque HibernateUtil ya lanza excepcion si hay fallo.
-        Sesion();
-
-        //Capturamos toda excepcion que pueda ocurrir al lanzar una consulta
-        try {
-
-            Query query = em.createNativeQuery(consulta, Album.class); // Empleado es una entidad
-            query.setParameter(1, precio);
-            a1 = query.getResultList();
-
-        } catch (Exception e) {
-            String errQuery = "Ha ocurrido un error inesperado lanzando la consulta";
-            System.err.println(errQuery);
-            JOptionPane.showMessageDialog(null, errQuery, "ERROR", 0);
-        } finally {
-            //Cerramos la sesion
-            Cerrarsesion();
-        }
-        return a1;
-    }
-
-    public List<Album> lanzarConsultaJPQL(String consulta, String nombre) {
-
-        List<Album> a1 = null;
-
-        //Inicio la sesion con HibernateUtil. No va en try-catch porque HibernateUtil ya lanza excepcion si hay fallo.
-        Sesion();
-
-        //Capturamos toda excepcion que pueda ocurrir al lanzar una consulta
-        try {
-
-            Query query = em.createQuery(consulta); // Empleado es una entidad
-            query.setParameter("nombre", nombre);
-            a1 = query.getResultList();
-
-        } catch (Exception e) {
-            String errQuery = "Ha ocurrido un error inesperado lanzando la consulta";
-            System.err.println(errQuery);
-            JOptionPane.showMessageDialog(null, errQuery, "ERROR", 0);
-        } finally {
-            //Cerramos la sesion
-            Cerrarsesion();
-        }
-        return a1;
-    }
-
+    // ============================
+    // CONSULTA DE AGREGACIÓN (COUNT)
+    // ============================
+    // Tipo: JPQL de agregación
+    // Uso: contar registros
+    // Devuelve: UN SOLO VALOR
+    // Ejemplo:
+    // "SELECT COUNT(a) FROM Album a"
     public long Consulta(String consulta) {
-        long resul = 12345678910L;
-
-        //Inicio la sesion con HibernateUtil. No va en try-catch porque HibernateUtil ya lanza excepcion si hay fallo.
+        long resul = 0;
         Sesion();
-
-        //Capturamos toda excepcion que pueda ocurrir al lanzar una consulta
         try {
             resul = (Long) em.createQuery(consulta).getSingleResult();
         } catch (Exception e) {
             System.err.println(e);
         } finally {
-            //Cerramos la sesion
             Cerrarsesion();
         }
         return resul;
     }
 
+    // ============================
+    // CONSULTA DE AGREGACIÓN (AVG)
+    // ============================
+    // Tipo: JPQL de agregación
+    // Uso: calcular medias
+    // Devuelve: UN SOLO VALOR
+    // Ejemplo:
+    // "SELECT AVG(a.precio) FROM Album a"
     public double ConsultaMedia(String consulta) {
         double media = 0;
         Sesion();
